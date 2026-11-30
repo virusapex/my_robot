@@ -4,12 +4,14 @@
   schematypens="http://www.w3.org/2001/XMLSchema"?>
 <package format="3">
   <name>referee_console</name>
-  <version>0.1.0</version>
-  <description>Referee console for Autorace 2025</description>
+  <version>0.2.0</version>
+  <description>Simulation track control, TwistStamped adapter, and AutoRace referee console</description>
   <license>Apache 2.0</license>
   <maintainer email="v.kudinov@g.nsu.ru">V. Kudinov</maintainer>
   <author email="v.kudinov@g.nsu.ru">Vitalii Kudinov</author>
   <buildtool_depend>ament_python</buildtool_depend>
+  <exec_depend>rclpy</exec_depend>
+  <exec_depend>geometry_msgs</exec_depend>
   <export>
     <build_type>ament_python</build_type>
   </export>

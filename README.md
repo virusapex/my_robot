@@ -1,55 +1,72 @@
-# AutoRace 2025
-A ROS2 metapackage that has necessary packages for AutoRace 2025 challenge.
+# AutoRace 2026 · Симулятор трассы и robocar
 
-<div align="center">
-  <img src="AutoRace.png" width="600"/>
-</div>
+Репозиторий для подготовки команд к финальному заезду AutoRace 2026 (ROS 2 Lyrical + Gazebo Jetty). В симуляторе собраны реальный дифференциальный `robocar` (`279 × 220,5 мм`, колёса `Ø85 мм`, колея `193,8 мм`) и физическая трасса `5,20 × 4,70 м` с двумя узкими высокими неровностями, зигзагом, стройкой, парковкой и шлагбаумом.
 
-## Included packages
+![Трасса AutoRace 2026](AutoRace2026.webp)
 
-* `robot_description` - holds the SDF description of the simulated robot, including sensors.
+## Состав пакетов
 
-* `referee_console` - holds a referee node that is required for participants to run.
+- `robot_description` — Xacro/URDF дифференциального `robocar` (`urdf/robocar.urdf.xacro`, `config/robocar_params.yaml`) с моделью камеры, RPLIDAR C1 (на высоте `156 мм`), IMU и дифференциального привода.
+- `robot_bringup` — мир Gazebo `autorace_2026.sdf`, меши трассы и неровностей `620 × 75 × 12,5 мм`, конфигурация `ros_gz_bridge`, launch `autorace_2026.launch.py` и профиль RViz2.
+- `referee_console` — адаптер `/cmd_vel` (`TwistStamped` → `Twist` с watchdog `0,35 с`) и пульт трассы `sim_track_control` (светофор, шлагбаум, случайная расстановка блоков и парковки).
 
-* `robot_bringup` - holds launch files, worlds and multiple configurations that serve as an example and as a required system for AutoRace to work.
+## Сборка и запуск (ROS 2 Lyrical + Gazebo Jetty)
 
-## Usage for AutoRace 2025
+```bash
+mkdir -p ~/autorace_ws/src
+cd ~/autorace_ws/src
+git clone https://github.com/virusapex/my_robot.git
+cd ~/autorace_ws
+rosdep install --from-paths src --ignore-src -r -i -y
+colcon build --symlink-install
+source install/setup.bash
+```
 
-1. Install dependencies
+Запуск симулятора, моста топиков, адаптера команд и RViz2:
 
-    ```bash
-    cd ~/template_ws    # your workspace folder
-    rosdep install --from-paths src --ignore-src -r -i -y --rosdistro humble
-    ```
+```bash
+ros2 launch robot_bringup autorace_2026.launch.py
+```
 
-2. Build the project
+Чтобы отключить RViz2 (например, при работе в headless-режиме):
 
-    ```bash
-    colcon build
-    ```
+```bash
+ros2 launch robot_bringup autorace_2026.launch.py rviz:=false
+```
 
-3. Source the workspace
+## Публичные топики ROS 2
 
-    ```bash
-    . ~/template_ws/install/setup.bash
-    ```
+| Топик | Тип | Назначение |
+|---|---|---|
+| `/cmd_vel` | `geometry_msgs/msg/TwistStamped` | Вход команд управления (`|v| ≤ 0,40 м/с`, `|ω| ≤ 1,25 рад/с`) |
+| `/camera/image_raw` | `sensor_msgs/msg/Image` | Изображение бортовой камеры `640×480 @ 15 Гц` (`Z = 103 мм`) |
+| `/camera/camera_info` | `sensor_msgs/msg/CameraInfo` | Параметры камеры (`HFOV = 115°`) |
+| `/scan` | `sensor_msgs/msg/LaserScan` | Круговой скан лидара RPLIDAR C1 (`10 Гц`, `Z = 156 мм`) |
+| `/odom` | `nav_msgs/msg/Odometry` | Одометрия дифференциального привода (`30 Гц`) |
+| `/imu` | `sensor_msgs/msg/Imu` | Данные IMU (`50 Гц`) |
+| `/clock` | `rosgraph_msgs/msg/Clock` | Время симуляции (`use_sim_time:=true`) |
 
-4. Launch the simulation
+Проверка движения одной командой из соседнего терминала:
 
-    ```bash
-    ros2 launch robot_bringup autorace_2025.launch.py
-    ```
+```bash
+ros2 topic pub -r 10 /cmd_vel geometry_msgs/msg/TwistStamped \
+  '{header: {frame_id: "base_link"}, twist: {linear: {x: 0.2}, angular: {z: 0.0}}}'
+```
 
-5. Run your own launch file that controls the robot
+## Управление трассой в симуляторе
 
-    ```bash
-    ros2 launch <your_package> <your_launch>
-    ```
+Утилита `sim_track_control` позволяет репетировать случайную жеребьёвку, светофор и шлагбаум:
 
-6. Run the referee
+```bash
+# Светофор: переключить цвет или прогнать случайный цикл красный -> жёлтый -> зелёный
+ros2 run referee_console sim_track_control light green
+ros2 run referee_console sim_track_control light cycle
 
-    ```bash
-    ros2 run referee_console mission_autorace_2025_referee
-    ```
+# Шлагбаум: опустить или поднять стрелу
+ros2 run referee_console sim_track_control gate open
+ros2 run referee_console sim_track_control gate close
 
-**Good luck!**
+# Расстановка стройки и занятой парковки (или случайная жеребьёвка)
+ros2 run referee_console sim_track_control layout --first right --occupied left
+ros2 run referee_console sim_track_control layout --random
+```

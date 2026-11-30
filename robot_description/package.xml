@@ -2,8 +2,8 @@
 <?xml-model href="http://download.ros.org/schema/package_format3.xsd" schematypens="http://www.w3.org/2001/XMLSchema"?>
 <package format="3">
   <name>robot_description</name>
-  <version>0.0.1</version>
-  <description>URDF description files for the robot project</description>
+  <version>0.2.0</version>
+  <description>URDF/Xacro description files for the differential robocar and legacy AutoRace models</description>
   <maintainer email="v.kudinov@g.nsu.ru">V. Kudinov</maintainer>
   <license>Apache 2.0</license>
   <author>V. Kudinov</author>
@@ -11,12 +11,8 @@
   <buildtool_depend>ament_cmake</buildtool_depend>
 
   <exec_depend>urdf</exec_depend>
-  <exec_depend>robot_localization</exec_depend>
-  <exec_depend>sdformat_urdf</exec_depend>
-  <exec_depend>slam_toolbox</exec_depend>
+  <exec_depend>xacro</exec_depend>
   <exec_depend>robot_state_publisher</exec_depend>
-  <exec_depend>rqt_robot_steering</exec_depend>
-  <exec_depend>urdf</exec_depend>
 
   <test_depend>ament_lint_auto</test_depend>
 

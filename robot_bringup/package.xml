@@ -2,13 +2,21 @@
 <?xml-model href="http://download.ros.org/schema/package_format3.xsd" schematypens="http://www.w3.org/2001/XMLSchema"?>
 <package format="3">
   <name>robot_bringup</name>
-  <version>0.0.1</version>
-  <description>Contains launch files for the robot project</description>
+  <version>0.2.0</version>
+  <description>Launch files, Gazebo worlds, and bridge configs for AutoRace 2026</description>
   <maintainer email="v.kudinov@g.nsu.ru">V. Kudinov</maintainer>
   <license>Apache 2.0</license>
   <author>V. Kudinov</author>
 
   <buildtool_depend>ament_cmake</buildtool_depend>
+
+  <exec_depend>robot_description</exec_depend>
+  <exec_depend>referee_console</exec_depend>
+  <exec_depend>ros_gz_sim</exec_depend>
+  <exec_depend>ros_gz_bridge</exec_depend>
+  <exec_depend>robot_state_publisher</exec_depend>
+  <exec_depend>xacro</exec_depend>
+  <exec_depend>rviz2</exec_depend>
 
   <test_depend>ament_lint_auto</test_depend>
 
@@ -16,4 +24,3 @@
     <build_type>ament_cmake</build_type>
   </export>
 </package>
-

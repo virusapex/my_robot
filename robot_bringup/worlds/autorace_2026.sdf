@@ -1,0 +1,273 @@
+<?xml version="1.0"?>
+<sdf version="1.10">
+  <world name="autorace_2026">
+    <physics name="step" type="ignored">
+      <max_step_size>0.001</max_step_size>
+      <real_time_factor>1.0</real_time_factor>
+      <real_time_update_rate>1000</real_time_update_rate>
+    </physics>
+    <gravity>0 0 -9.81</gravity>
+    <scene>
+      <ambient>0.75 0.75 0.75 1</ambient>
+      <background>0.15 0.18 0.22 1</background>
+    </scene>
+    <light name="sun" type="directional">
+      <pose>0 0 5 0 0 0</pose>
+      <diffuse>0.9 0.9 0.9 1</diffuse>
+      <direction>0 0 -1</direction>
+    </light>
+
+    <plugin filename="gz-sim-physics-system" name="gz::sim::systems::Physics"/>
+    <plugin filename="gz-sim-user-commands-system" name="gz::sim::systems::UserCommands"/>
+    <plugin filename="gz-sim-scene-broadcaster-system" name="gz::sim::systems::SceneBroadcaster"/>
+    <plugin filename="gz-sim-sensors-system" name="gz::sim::systems::Sensors">
+      <render_engine>ogre2</render_engine>
+    </plugin>
+    <plugin filename="gz-sim-imu-system" name="gz::sim::systems::Imu"/>
+
+    <!-- Floor board (5.20 x 4.70 m, top surface at z = 0.0) -->
+    <model name="board">
+      <static>true</static>
+      <pose>0 0 -0.01 0 0 0</pose>
+      <link name="body">
+        <collision name="box_collision">
+          <geometry><box><size>5.20 4.70 0.02</size></box></geometry>
+          <surface>
+            <friction><ode><mu>1.0</mu><mu2>1.0</mu2></ode></friction>
+          </surface>
+        </collision>
+        <visual name="box">
+          <pose>0 0 -0.007 0 0 0</pose>
+          <geometry><box><size>5.20 4.70 0.02</size></box></geometry>
+          <material><diffuse>0.28 0.30 0.31 1</diffuse></material>
+        </visual>
+      </link>
+    </model>
+
+    <!-- Printed banner surface meshes -->
+    <model name="track_surface">
+      <static>true</static>
+      <pose>0 0 0 0 0 0</pose>
+      <link name="body">
+        <visual name="asphalt">
+          <geometry><mesh><uri>autorace_2026/meshes/surface-01.stl</uri></mesh></geometry>
+          <material><ambient>0.105 0.125 0.145 1</ambient><diffuse>0.105 0.125 0.145 1</diffuse><specular>0 0 0 1</specular></material>
+        </visual>
+        <visual name="white_tape">
+          <geometry><mesh><uri>autorace_2026/meshes/surface-02.stl</uri></mesh></geometry>
+          <material><ambient>0.95 0.95 0.95 1</ambient><diffuse>0.95 0.95 0.95 1</diffuse><specular>0 0 0 1</specular></material>
+        </visual>
+        <visual name="yellow_tape">
+          <geometry><mesh><uri>autorace_2026/meshes/surface-03.stl</uri></mesh></geometry>
+          <material><ambient>0.97 0.69 0.024 1</ambient><diffuse>0.97 0.69 0.024 1</diffuse><specular>0 0 0 1</specular></material>
+        </visual>
+        <visual name="parking_bays">
+          <geometry><mesh><uri>autorace_2026/meshes/surface-07.stl</uri></mesh></geometry>
+          <material><ambient>0.052 0.18 0.36 1</ambient><diffuse>0.052 0.18 0.36 1</diffuse><specular>0 0 0 1</specular></material>
+        </visual>
+        <visual name="floor_labels">
+          <geometry><mesh><uri>autorace_2026/meshes/surface-08.stl</uri></mesh></geometry>
+          <material><ambient>0.08 0.13 0.15 1</ambient><diffuse>0.08 0.13 0.15 1</diffuse><specular>0 0 0 1</specular></material>
+        </visual>
+        <visual name="accel_zone">
+          <geometry><mesh><uri>autorace_2026/meshes/surface-09.stl</uri></mesh></geometry>
+          <material><ambient>0.018 0.29 0.235 1</ambient><diffuse>0.018 0.29 0.235 1</diffuse><specular>0 0 0 1</specular></material>
+        </visual>
+        <visual name="parking_lines">
+          <geometry><mesh><uri>autorace_2026/meshes/surface-10.stl</uri></mesh></geometry>
+          <material><ambient>0.69 0.84 0.90 1</ambient><diffuse>0.69 0.84 0.90 1</diffuse><specular>0 0 0 1</specular></material>
+        </visual>
+        <visual name="braking_zone">
+          <geometry><mesh><uri>autorace_2026/meshes/surface-14.stl</uri></mesh></geometry>
+          <material><ambient>0.23 0.168 0.09 1</ambient><diffuse>0.23 0.168 0.09 1</diffuse><specular>0 0 0 1</specular></material>
+        </visual>
+      </link>
+    </model>
+
+    <!-- Two narrow, tall speed bumps (620 x 75 x 12.5 mm) on the east straight -->
+    <model name="speed_bump_1">
+      <static>true</static>
+      <pose>2.10 -0.47 0 0 0 0</pose>
+      <link name="body">
+        <collision name="bump_collision">
+          <geometry><mesh><uri>autorace_2026/meshes/bump_620x75x12_5.stl</uri></mesh></geometry>
+          <surface><friction><ode><mu>1.0</mu><mu2>1.0</mu2></ode></friction></surface>
+        </collision>
+        <visual name="bump_visual">
+          <geometry><mesh><uri>autorace_2026/meshes/bump_620x75x12_5.stl</uri></mesh></geometry>
+          <material><ambient>0.95 0.72 0.05 1</ambient><diffuse>0.95 0.72 0.05 1</diffuse><specular>0 0 0 1</specular></material>
+        </visual>
+      </link>
+    </model>
+    <model name="speed_bump_2">
+      <static>true</static>
+      <pose>2.10 0.21 0 0 0 0</pose>
+      <link name="body">
+        <collision name="bump_collision">
+          <geometry><mesh><uri>autorace_2026/meshes/bump_620x75x12_5.stl</uri></mesh></geometry>
+          <surface><friction><ode><mu>1.0</mu><mu2>1.0</mu2></ode></friction></surface>
+        </collision>
+        <visual name="bump_visual">
+          <geometry><mesh><uri>autorace_2026/meshes/bump_620x75x12_5.stl</uri></mesh></geometry>
+          <material><ambient>0.95 0.72 0.05 1</ambient><diffuse>0.95 0.72 0.05 1</diffuse><specular>0 0 0 1</specular></material>
+        </visual>
+      </link>
+    </model>
+
+    <!-- Traffic light stand + large diffused LED discs (D=22 mm) at (-0.57, -1.31) -->
+    <model name="traffic_light">
+      <static>true</static>
+      <pose>-0.57 -1.31 0 0 0 -1.256637</pose>
+      <link name="body">
+        <collision name="base_collision">
+          <pose>0 0 0.0065 0 0 0</pose>
+          <geometry><box><size>0.116 0.112 0.013</size></box></geometry>
+        </collision>
+        <visual name="base">
+          <pose>0 0 0.0065 0 0 0</pose>
+          <geometry><box><size>0.116 0.112 0.013</size></box></geometry>
+          <material><ambient>0.18 0.23 0.26 1</ambient><diffuse>0.18 0.23 0.26 1</diffuse></material>
+        </visual>
+        <visual name="mast">
+          <pose>0 0.004 0.054 0 0 0</pose>
+          <geometry><box><size>0.026 0.008 0.096</size></box></geometry>
+          <material><ambient>0.20 0.24 0.28 1</ambient><diffuse>0.20 0.24 0.28 1</diffuse></material>
+        </visual>
+        <visual name="housing">
+          <pose>0 -0.018 0.146 0 0 0</pose>
+          <geometry><box><size>0.058 0.028 0.084</size></box></geometry>
+          <material><ambient>0.05 0.06 0.07 1</ambient><diffuse>0.05 0.06 0.07 1</diffuse></material>
+        </visual>
+        <visual name="dark_red">
+          <pose>0 -0.032 0.168 1.570796 0 0</pose>
+          <geometry><cylinder><radius>0.011</radius><length>0.004</length></cylinder></geometry>
+          <material><ambient>0.22 0.02 0.02 1</ambient><diffuse>0.22 0.02 0.02 1</diffuse></material>
+        </visual>
+        <visual name="dark_yellow">
+          <pose>0 -0.032 0.146 1.570796 0 0</pose>
+          <geometry><cylinder><radius>0.011</radius><length>0.004</length></cylinder></geometry>
+          <material><ambient>0.25 0.17 0.02 1</ambient><diffuse>0.25 0.17 0.02 1</diffuse></material>
+        </visual>
+        <visual name="dark_green">
+          <pose>0 -0.032 0.124 1.570796 0 0</pose>
+          <geometry><cylinder><radius>0.011</radius><length>0.004</length></cylinder></geometry>
+          <material><ambient>0.02 0.20 0.07 1</ambient><diffuse>0.02 0.20 0.07 1</diffuse></material>
+        </visual>
+      </link>
+    </model>
+
+    <!-- Active illuminated discs moved via /world/autorace_2026/set_pose -->
+    <model name="light_red">
+      <static>true</static>
+      <pose>-0.6004 -1.3199 0.168 0 0 -1.256637</pose>
+      <link name="body">
+        <visual name="disc">
+          <pose>0 0 0 1.570796 0 0</pose>
+          <geometry><cylinder><radius>0.011</radius><length>0.006</length></cylinder></geometry>
+          <material><ambient>1.0 0.08 0.08 1</ambient><diffuse>1.0 0.08 0.08 1</diffuse><emissive>1.0 0.10 0.10 1</emissive></material>
+        </visual>
+      </link>
+    </model>
+    <model name="light_yellow">
+      <static>true</static>
+      <pose>-0.6004 -1.3199 -1.0 0 0 -1.256637</pose>
+      <link name="body">
+        <visual name="disc">
+          <pose>0 0 0 1.570796 0 0</pose>
+          <geometry><cylinder><radius>0.011</radius><length>0.006</length></cylinder></geometry>
+          <material><ambient>1.0 0.72 0.06 1</ambient><diffuse>1.0 0.72 0.06 1</diffuse><emissive>1.0 0.72 0.06 1</emissive></material>
+        </visual>
+      </link>
+    </model>
+    <model name="light_green">
+      <static>true</static>
+      <pose>-0.6004 -1.3199 -1.0 0 0 -1.256637</pose>
+      <link name="body">
+        <visual name="disc">
+          <pose>0 0 0 1.570796 0 0</pose>
+          <geometry><cylinder><radius>0.011</radius><length>0.006</length></cylinder></geometry>
+          <material><ambient>0.08 1.0 0.30 1</ambient><diffuse>0.08 1.0 0.30 1</diffuse><emissive>0.10 1.0 0.35 1</emissive></material>
+        </visual>
+      </link>
+    </model>
+
+    <!-- Three alternating construction blocks (0.085 x 0.180 x 0.200 m, default first=left) -->
+    <model name="work_block_1">
+      <static>true</static>
+      <pose>-0.19 1.532 0 0 0 0</pose>
+      <link name="body">
+        <collision name="box_col"><pose>0 0 0.10 0 0 0</pose><geometry><box><size>0.085 0.180 0.200</size></box></geometry></collision>
+        <visual name="box_vis"><pose>0 0 0.10 0 0 0</pose><geometry><box><size>0.085 0.180 0.200</size></box></geometry><material><ambient>0.96 0.34 0.04 1</ambient><diffuse>0.96 0.34 0.04 1</diffuse></material></visual>
+        <visual name="s1"><pose>0.043 -0.05 0.10 -0.45 0 0</pose><geometry><box><size>0.002 0.020 0.116</size></box></geometry><material><ambient>0.08 0.08 0.09 1</ambient><diffuse>0.08 0.08 0.09 1</diffuse></material></visual>
+        <visual name="s2"><pose>0.043 0.00 0.10 -0.45 0 0</pose><geometry><box><size>0.002 0.020 0.116</size></box></geometry><material><ambient>0.08 0.08 0.09 1</ambient><diffuse>0.08 0.08 0.09 1</diffuse></material></visual>
+        <visual name="s3"><pose>0.043 0.05 0.10 -0.45 0 0</pose><geometry><box><size>0.002 0.020 0.116</size></box></geometry><material><ambient>0.08 0.08 0.09 1</ambient><diffuse>0.08 0.08 0.09 1</diffuse></material></visual>
+      </link>
+    </model>
+    <model name="work_block_2">
+      <static>true</static>
+      <pose>-0.68 1.908 0 0 0 0</pose>
+      <link name="body">
+        <collision name="box_col"><pose>0 0 0.10 0 0 0</pose><geometry><box><size>0.085 0.180 0.200</size></box></geometry></collision>
+        <visual name="box_vis"><pose>0 0 0.10 0 0 0</pose><geometry><box><size>0.085 0.180 0.200</size></box></geometry><material><ambient>0.96 0.34 0.04 1</ambient><diffuse>0.96 0.34 0.04 1</diffuse></material></visual>
+        <visual name="s1"><pose>0.043 -0.05 0.10 -0.45 0 0</pose><geometry><box><size>0.002 0.020 0.116</size></box></geometry><material><ambient>0.08 0.08 0.09 1</ambient><diffuse>0.08 0.08 0.09 1</diffuse></material></visual>
+        <visual name="s2"><pose>0.043 0.00 0.10 -0.45 0 0</pose><geometry><box><size>0.002 0.020 0.116</size></box></geometry><material><ambient>0.08 0.08 0.09 1</ambient><diffuse>0.08 0.08 0.09 1</diffuse></material></visual>
+        <visual name="s3"><pose>0.043 0.05 0.10 -0.45 0 0</pose><geometry><box><size>0.002 0.020 0.116</size></box></geometry><material><ambient>0.08 0.08 0.09 1</ambient><diffuse>0.08 0.08 0.09 1</diffuse></material></visual>
+      </link>
+    </model>
+    <model name="work_block_3">
+      <static>true</static>
+      <pose>-1.17 1.532 0 0 0 0</pose>
+      <link name="body">
+        <collision name="box_col"><pose>0 0 0.10 0 0 0</pose><geometry><box><size>0.085 0.180 0.200</size></box></geometry></collision>
+        <visual name="box_vis"><pose>0 0 0.10 0 0 0</pose><geometry><box><size>0.085 0.180 0.200</size></box></geometry><material><ambient>0.96 0.34 0.04 1</ambient><diffuse>0.96 0.34 0.04 1</diffuse></material></visual>
+        <visual name="s1"><pose>0.043 -0.05 0.10 -0.45 0 0</pose><geometry><box><size>0.002 0.020 0.116</size></box></geometry><material><ambient>0.08 0.08 0.09 1</ambient><diffuse>0.08 0.08 0.09 1</diffuse></material></visual>
+        <visual name="s2"><pose>0.043 0.00 0.10 -0.45 0 0</pose><geometry><box><size>0.002 0.020 0.116</size></box></geometry><material><ambient>0.08 0.08 0.09 1</ambient><diffuse>0.08 0.08 0.09 1</diffuse></material></visual>
+        <visual name="s3"><pose>0.043 0.05 0.10 -0.45 0 0</pose><geometry><box><size>0.002 0.020 0.116</size></box></geometry><material><ambient>0.08 0.08 0.09 1</ambient><diffuse>0.08 0.08 0.09 1</diffuse></material></visual>
+      </link>
+    </model>
+
+    <!-- High-contrast parking bay obstacle (0.120 x 0.180 x 0.200 m, green so distinct from orange blocks and visible to lidar) -->
+    <model name="parking_marker">
+      <static>true</static>
+      <pose>-1.22 0.85 0 0 0 0</pose>
+      <link name="body">
+        <collision name="marker_col"><pose>0 0 0.10 0 0 0</pose><geometry><box><size>0.120 0.180 0.200</size></box></geometry></collision>
+        <visual name="marker_vis"><pose>0 0 0.10 0 0 0</pose><geometry><box><size>0.120 0.180 0.200</size></box></geometry><material><ambient>0.08 0.72 0.42 1</ambient><diffuse>0.08 0.72 0.42 1</diffuse></material></visual>
+      </link>
+    </model>
+
+    <!-- Parking sign stand at (-1.44, 1.28) -->
+    <model name="parking_sign">
+      <static>true</static>
+      <pose>-1.44 1.28 0 0 0 0</pose>
+      <link name="body">
+        <collision name="base_col"><pose>0 0 0.008 0 0 0</pose><geometry><box><size>0.09 0.07 0.016</size></box></geometry></collision>
+        <visual name="base_vis"><pose>0 0 0.008 0 0 0</pose><geometry><box><size>0.09 0.07 0.016</size></box></geometry><material><ambient>0.2 0.25 0.3 1</ambient><diffuse>0.2 0.25 0.3 1</diffuse></material></visual>
+        <visual name="board"><pose>0 0 0.08 0 0 0</pose><geometry><box><size>0.09 0.004 0.09</size></box></geometry><material><ambient>0.08 0.32 0.72 1</ambient><diffuse>0.08 0.32 0.72 1</diffuse></material></visual>
+      </link>
+    </model>
+
+    <!-- Barrier gate at (-1.02, -0.65) with extended 0.33 m boom + vertical flag up to Z=0.17 m -->
+    <model name="gate_station">
+      <static>true</static>
+      <pose>-1.02 -0.65 0 0 0 0</pose>
+      <link name="body">
+        <collision name="station_collision"><pose>0 0.02 0.03 0 0 0</pose><geometry><box><size>0.05 0.04 0.06</size></box></geometry></collision>
+        <visual name="station"><pose>0 0.02 0.03 0 0 0</pose><geometry><box><size>0.05 0.04 0.06</size></box></geometry><material><ambient>0.88 0.42 0.04 1</ambient><diffuse>0.88 0.42 0.04 1</diffuse></material></visual>
+      </link>
+    </model>
+    <model name="gate_boom">
+      <static>true</static>
+      <pose>-1.02 -0.65 0.05 0 0 0</pose>
+      <link name="body">
+        <collision name="boom_collision"><pose>0 -0.18 0 0 0 0</pose><geometry><box><size>0.014 0.36 0.015</size></box></geometry></collision>
+        <collision name="flag_collision"><pose>0 -0.34 0.06 0 0 0</pose><geometry><box><size>0.004 0.05 0.12</size></box></geometry></collision>
+        <visual name="boom"><pose>0 -0.18 0 0 0 0</pose><geometry><box><size>0.014 0.36 0.015</size></box></geometry><material><ambient>0.95 0.95 0.95 1</ambient><diffuse>0.95 0.95 0.95 1</diffuse></material></visual>
+        <visual name="band_1"><pose>0 -0.07 0 0 0 0</pose><geometry><box><size>0.015 0.04 0.016</size></box></geometry><material><ambient>0.96 0.08 0.04 1</ambient><diffuse>0.96 0.08 0.04 1</diffuse></material></visual>
+        <visual name="band_2"><pose>0 -0.17 0 0 0 0</pose><geometry><box><size>0.015 0.04 0.016</size></box></geometry><material><ambient>0.96 0.08 0.04 1</ambient><diffuse>0.96 0.08 0.04 1</diffuse></material></visual>
+        <visual name="band_3"><pose>0 -0.27 0 0 0 0</pose><geometry><box><size>0.015 0.04 0.016</size></box></geometry><material><ambient>0.96 0.08 0.04 1</ambient><diffuse>0.96 0.08 0.04 1</diffuse></material></visual>
+        <visual name="flag"><pose>0 -0.34 0.06 0 0 0</pose><geometry><box><size>0.004 0.05 0.12</size></box></geometry><material><ambient>0.96 0.12 0.04 1</ambient><diffuse>0.96 0.12 0.04 1</diffuse></material></visual>
+      </link>
+    </model>
+  </world>
+</sdf>

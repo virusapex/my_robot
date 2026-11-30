@@ -33,3 +33,10 @@
 
 # Misc
 .vscode/
+
+# Python & ROS 2 colcon
+__pycache__/
+*.py[cod]
+build/
+install/
+log/
