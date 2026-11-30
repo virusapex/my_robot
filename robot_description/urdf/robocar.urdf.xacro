@@ -126,14 +126,8 @@
       <axis xyz="0 1 0"/>
     </joint>
     <gazebo reference="${side}_wheel_link">
-      <surface>
-        <friction>
-          <ode>
-            <mu>1.0</mu>
-            <mu2>1.0</mu2>
-          </ode>
-        </friction>
-      </surface>
+      <mu1>1.4</mu1>
+      <mu2>1.4</mu2>
     </gazebo>
   </xacro:macro>
 
@@ -248,8 +242,8 @@
       <max_linear_velocity>0.40</max_linear_velocity>
       <min_angular_velocity>-1.25</min_angular_velocity>
       <max_angular_velocity>1.25</max_angular_velocity>
-      <min_linear_acceleration>-0.40</min_linear_acceleration>
-      <max_linear_acceleration>0.35</max_linear_acceleration>
+      <min_linear_acceleration>-0.50</min_linear_acceleration>
+      <max_linear_acceleration>0.50</max_linear_acceleration>
       <min_angular_acceleration>-2.5</min_angular_acceleration>
       <max_angular_acceleration>2.5</max_angular_acceleration>
     </plugin>

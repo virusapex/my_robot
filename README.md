@@ -28,10 +28,58 @@ source install/setup.bash
 ros2 launch robot_bringup autorace_2026.launch.py
 ```
 
-Чтобы отключить RViz2 (например, при работе в headless-режиме):
+Чтобы отключить окно RViz2 или запустить Gazebo без GUI-окна (headless GPU rendering):
 
 ```bash
 ros2 launch robot_bringup autorace_2026.launch.py rviz:=false
+ros2 launch robot_bringup autorace_2026.launch.py rviz:=false gz_args:='-r -s --headless-rendering autorace_2026.sdf'
+```
+
+## Запуск в Docker (ROS 2 Lyrical + NVIDIA GPU)
+
+С окнами Gazebo и RViz2 (из корня клонированного `my_robot` на Linux с X11 / XWayland и NVIDIA Container Toolkit):
+
+```bash
+AUTH_DIR=$(mktemp -d /tmp/autorace-xauth.XXXXXX)
+touch "$AUTH_DIR/Xauthority" && chmod 600 "$AUTH_DIR/Xauthority"
+xauth nlist "$DISPLAY" | sed 's/^..../ffff/' | xauth -f "$AUTH_DIR/Xauthority" nmerge -
+docker run -it --rm --init --name autorace-sim --gpus all --shm-size 1g \
+  -e NVIDIA_DRIVER_CAPABILITIES=all \
+  -e ROS_AUTOMATIC_DISCOVERY_RANGE=LOCALHOST -e GZ_IP=127.0.0.1 \
+  -e DISPLAY -e XAUTHORITY=/tmp/ros.xauth \
+  -e QT_ENABLE_HIGHDPI_SCALING=0 \
+  -v /tmp/.X11-unix:/tmp/.X11-unix:ro \
+  -v "$AUTH_DIR/Xauthority:/tmp/ros.xauth:ro" \
+  -v "$PWD:/ws/src/my_robot:ro" -w /ws \
+  ros-course:lyrical-nvidia bash -lc '
+    . /opt/ros/lyrical/setup.sh && \
+    colcon build --symlink-install && \
+    . install/setup.bash && \
+    ros2 launch robot_bringup autorace_2026.launch.py
+  '
+rm -rf "$AUTH_DIR"
+```
+
+Headless-запуск без дисплея и окон (например, для автоматических прогонов или записи топиков):
+
+```bash
+docker run -it --rm --init --name autorace-sim --gpus all --network none --shm-size 1g \
+  -e NVIDIA_DRIVER_CAPABILITIES=all \
+  -e ROS_AUTOMATIC_DISCOVERY_RANGE=LOCALHOST -e GZ_IP=127.0.0.1 \
+  -v "$PWD:/ws/src/my_robot:ro" -w /ws \
+  ros-course:lyrical-nvidia bash -lc '
+    . /opt/ros/lyrical/setup.sh && \
+    colcon build --symlink-install && \
+    . install/setup.bash && \
+    ros2 launch robot_bringup autorace_2026.launch.py \
+      rviz:=false gz_args:="-r -s --headless-rendering autorace_2026.sdf"
+  '
+```
+
+Подключиться к запущенному контейнеру из второго терминала (для запуска вашей ноды или `sim_track_control`):
+
+```bash
+docker exec -it autorace-sim bash -lc '. /opt/ros/lyrical/setup.sh && . /ws/install/setup.bash && exec bash'
 ```
 
 ## Публичные топики ROS 2

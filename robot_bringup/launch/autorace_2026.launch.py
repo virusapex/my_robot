@@ -22,7 +22,7 @@ def generate_launch_description():
         PythonLaunchDescriptionSource(
             os.path.join(pkg_ros_gz_sim, 'launch', 'gz_sim.launch.py')
         ),
-        launch_arguments={'gz_args': '-r autorace_2026.sdf'}.items(),
+        launch_arguments={'gz_args': LaunchConfiguration('gz_args')}.items(),
     )
 
     robot_state_publisher = Node(
@@ -79,6 +79,11 @@ def generate_launch_description():
 
     return LaunchDescription([
         DeclareLaunchArgument('rviz', default_value='true', description='Open RViz2.'),
+        DeclareLaunchArgument(
+            'gz_args',
+            default_value='-r autorace_2026.sdf',
+            description='Arguments passed to gz sim.',
+        ),
         gz_sim,
         bridge,
         robot_state_publisher,
