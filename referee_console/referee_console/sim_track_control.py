@@ -6,9 +6,9 @@ import subprocess
 import time
 
 WORLD = 'autorace_2026'
-LIGHT_XY = (-0.6004, -1.3199)
+LIGHT_XY = (-0.605380, -1.321495)
 LIGHT_YAW = -1.256637
-LIGHT_Z = {'red': 0.168, 'yellow': 0.146, 'green': 0.124}
+LIGHT_Z = {'red': 0.164, 'yellow': 0.146, 'green': 0.128}
 GATE_POSE = (-1.02, -0.65, 0.05)
 
 
@@ -19,7 +19,7 @@ def _set_pose(name: str, x: float, y: float, z: float, yaw: float = 0.0, roll: f
     else:
         qz, qw = math.sin(yaw / 2.0), math.cos(yaw / 2.0)
         orient = f'orientation: {{z: {qz:.6f}, w: {qw:.6f}}}'
-    req = f'name: "{name}", position: {{x: {x:.4f}, y: {y:.4f}, z: {z:.4f}}}, {orient}'
+    req = f'name: "{name}", position: {{x: {x:.6f}, y: {y:.6f}, z: {z:.6f}}}, {orient}'
     res = subprocess.run(
         [
             'gz', 'service', '-s', f'/world/{WORLD}/set_pose',
@@ -62,7 +62,7 @@ def set_layout(first: str, occupied: str) -> None:
     for idx, (x, y) in enumerate(zip((-0.19, -0.68, -1.17), ys), start=1):
         _set_pose(f'work_block_{idx}', x, y, 0.0)
     park_x = -1.22 if occupied == 'left' else -0.68
-    _set_pose('parking_marker', park_x, 0.85, 0.0)
+    _set_pose('parking_marker', park_x, 0.87, 0.0)
     print(f'Layout -> first_block={first}, occupied_bay={occupied}')
 
 
